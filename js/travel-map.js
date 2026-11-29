@@ -2,11 +2,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const tabs = document.querySelectorAll('.view-tab');
   const timelineView = document.getElementById('timeline-view');
   const mapView = document.getElementById('map-view');
-  const panel = document.getElementById('map-panel');
-  const panelContent = panel.querySelector('.map-panel-content');
-  const panelClose = panel.querySelector('.map-panel-close');
-  const backdrop = document.getElementById('map-panel-backdrop');
+  const side = document.getElementById('map-side');
   let map = null;
+  const markers = [];
 
   const markerColors = [
     '#4ecdc4', '#e84393', '#f0932b', '#6c5ce7',
@@ -281,8 +279,16 @@ document.addEventListener('DOMContentLoaded', () => {
         offset: [0, -loc.size / 2 - 4]
       });
 
-      marker.on('click', () => openPanel(loc));
+      markers[i] = marker;
+      marker.on('click', () => openPlace(i));
+      marker.on('mouseover', () => highlightRow(i, true));
+      marker.on('mouseout', () => highlightRow(i, false));
     });
+
+    places = buildPlaces();
+    byPhotos = places.slice().sort((a, b) => b.photos.length - a.photos.length);
+    map.on('moveend', () => { if (selected === null) renderList(); });
+    renderList();
   }
 
   function buildSectionHtml(section, visitId) {
@@ -323,7 +329,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     return (
-      '<div id="panel-visit-' + visitId + '">' +
+      '<div id="side-visit-' + visitId + '">' +
       (heroSrc ? '<img class="panel-hero" src="' + heroSrc + '" alt="' + title + '">' : '') +
       '<h3 style="font-size:1.1rem;font-weight:600;margin-bottom:0.25rem;">' + title + '</h3>' +
       '<div class="location">' + location + '</div>' +
@@ -334,51 +340,132 @@ document.addEventListener('DOMContentLoaded', () => {
     );
   }
 
-  function openPanel(loc) {
+  // ================= Side panel: places in view =================
+  // The list beside the map shows every place inside the current map view,
+  // most photos first. Hovering a row grows its pin and hovering a pin
+  // highlights its row; clicking either opens that place's stories and photos.
+
+  let places = [];
+  let byPhotos = [];
+  let selected = null;
+
+  function esc(t) {
+    return String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  }
+
+  // One record per pin: its visits' cover photos and every photo, read from the timeline sections
+  function buildPlaces() {
     const sections = getTimelineSections();
-    const visitCount = loc.visits.length;
-    const validVisits = loc.visits.filter(v => v.section >= 0 && v.section < sections.length);
-
-    let html = '<h2>' + loc.city + '</h2>';
-
-    // Floating TOC for multi-visit cities
-    if (validVisits.length > 1) {
-      html += '<div class="panel-toc">';
-      validVisits.forEach((visit, i) => {
-        html += '<a href="#panel-visit-' + i + '" class="panel-toc-link" onclick="event.preventDefault();document.getElementById(\'panel-visit-'+i+'\').scrollIntoView({behavior:\'smooth\',block:\'start\'});">' + visit.label + '</a>';
+    return locations.map((loc, i) => {
+      const all = [];
+      loc.visits.forEach(v => {
+        if (v.section < 0 || v.section >= sections.length) return;
+        const sec = sections[v.section];
+        const hero = sec.querySelector('.travel-hero-img');
+        if (hero) all.push(hero.getAttribute('src'));
+        sec.querySelectorAll('.travel-grid img').forEach(img => all.push(img.getAttribute('src')));
       });
-      html += '</div>';
-    }
-
-    html += '<div style="margin-top:1rem;">';
-
-    if (validVisits.length === 0) {
-      html += '<p style="color:var(--text-muted);font-size:0.95rem;text-align:center;padding:2rem 0;"><i class="fas fa-camera" style="font-size:1.5rem;display:block;margin-bottom:0.5rem;opacity:0.4;"></i>Photos &amp; stories coming soon</p>';
-    } else {
-      validVisits.forEach((visit, i) => {
-        if (i > 0) {
-          html += '<hr style="border:none;border-top:1px solid var(--border-subtle);margin:1.5rem 0;">';
-        }
-        html += buildSectionHtml(sections[visit.section], i);
-      });
-    }
-
-    html += '</div>';
-
-    panelContent.innerHTML = html;
-    panel.classList.add('open');
-    backdrop.classList.add('open');
-    panel.scrollTop = 0;
+      const photos = [...new Set(all)];
+      return { i, loc, photos, cover: photos[0] || '', color: markerColors[i % markerColors.length] };
+    });
   }
 
-  function closePanel() {
-    panel.classList.remove('open');
-    backdrop.classList.remove('open');
+  function setPinHot(i, on) {
+    if (!on && i === selected) return;  // the open place's pin stays marked
+    const dot = markers[i] && markers[i].getElement() && markers[i].getElement().querySelector('.trip-marker');
+    if (dot) dot.classList.toggle('is-hot', on);
+    if (markers[i]) markers[i].setZIndexOffset(on ? 1000 : 0);
   }
 
-  panelClose.addEventListener('click', closePanel);
-  backdrop.addEventListener('click', closePanel);
+  function highlightRow(i, on) {
+    setPinHot(i, on);
+    const row = side.querySelector('.place-row[data-i="' + i + '"]');
+    if (!row) return;
+    row.classList.toggle('is-hot', on);
+    if (on) row.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+
+  function thumb(src, cls) {
+    return src
+      ? '<img loading="lazy" class="' + cls + '" src="' + esc(src) + '" alt="">'
+      : '<div class="' + cls + ' side-noimg"><i class="fas fa-camera"></i></div>';
+  }
+
+  function renderList() {
+    const bounds = map.getBounds();
+    const inView = byPhotos.filter(p => bounds.contains([p.loc.lat, p.loc.lng]));
+    const photoTotal = inView.reduce((n, p) => n + p.photos.length, 0);
+    let html = '<div class="side-head"><div class="side-kicker">' + inView.length + ' place' + (inView.length === 1 ? '' : 's') +
+      ' in view &middot; ' + photoTotal + ' photos</div><div class="side-hint">Pan or zoom the map to narrow this list</div></div>';
+    if (!inView.length) {
+      html += '<p class="side-empty"><i class="fas fa-map-marked-alt"></i>No places here &mdash; zoom out</p>';
+    }
+    inView.forEach(p => {
+      const labels = p.loc.visits.map(v => v.label);
+      const meta = labels.length > 1 ? labels.length + ' trips &middot; ' + esc(labels.join(', ')) : esc(labels[0] || '');
+      html += '<div class="place-row" data-i="' + p.i + '" role="button" tabindex="0">' +
+        thumb(p.cover, 'place-cover') +
+        '<div class="place-body">' +
+          '<div class="place-name"><span class="place-dot" style="background:' + p.color + '"></span>' + esc(p.loc.city) + '</div>' +
+          '<div class="place-meta">' + meta + '</div>' +
+          '<div class="place-strip">' + p.photos.slice(1, 5).map(s => thumb(s, 'place-mini')).join('') +
+            (p.photos.length > 5 ? '<span class="place-more">+' + (p.photos.length - 5) + '</span>' : '') + '</div>' +
+        '</div></div>';
+    });
+    side.innerHTML = html;
+    side.querySelectorAll('.place-row').forEach(row => {
+      const i = +row.dataset.i;
+      row.addEventListener('mouseenter', () => setPinHot(i, true));
+      row.addEventListener('mouseleave', () => setPinHot(i, false));
+      row.addEventListener('click', () => openPlace(i));
+      row.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openPlace(i); } });
+    });
+  }
+
+  function openPlace(i) {
+    const prev = selected;
+    selected = i;
+    if (prev !== null) setPinHot(prev, false);
+    setPinHot(i, true);
+
+    const sections = getTimelineSections();
+    const loc = places[i].loc;
+    const valid = loc.visits.filter(v => v.section >= 0 && v.section < sections.length);
+
+    let html = '<button class="side-back"><i class="fas fa-arrow-left"></i> Places in view</button>' +
+      '<h2 class="side-title">' + esc(loc.city) + '</h2>';
+    if (valid.length > 1) {
+      html += '<div class="panel-toc">' + valid.map((v, k) =>
+        '<a href="#side-visit-' + k + '" class="panel-toc-link" data-visit="' + k + '">' + esc(v.label) + '</a>').join('') + '</div>';
+    }
+    if (!valid.length) {
+      html += '<p class="side-empty"><i class="fas fa-camera"></i>Photos &amp; stories coming soon</p>';
+    }
+    valid.forEach((v, k) => {
+      if (k > 0) html += '<hr class="side-hr">';
+      html += buildSectionHtml(sections[v.section], k).replace(/<img /g, '<img loading="lazy" ');
+    });
+    side.innerHTML = html;
+    side.scrollTop = 0;
+
+    side.querySelector('.side-back').addEventListener('click', closePlace);
+    side.querySelectorAll('.panel-toc-link').forEach(a => a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = side.querySelector('#side-visit-' + a.dataset.visit);
+      if (target) side.scrollTo({ top: target.offsetTop - 60, behavior: 'smooth' });
+    }));
+
+    map.flyTo([loc.lat, loc.lng], Math.max(map.getZoom(), 4), { duration: 0.8 });
+  }
+
+  function closePlace() {
+    const prev = selected;
+    selected = null;
+    if (prev !== null) setPinHot(prev, false);
+    renderList();
+  }
+
   document.addEventListener('keydown', e => {
-    if (e.key === 'Escape' && panel.classList.contains('open')) closePanel();
+    if (e.key === 'Escape' && selected !== null) closePlace();
   });
 });
