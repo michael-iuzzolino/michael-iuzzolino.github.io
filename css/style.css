@@ -3134,3 +3134,45 @@ body.theme-prism .guitar-hang[data-pos="0"]:hover img {
     max-height: 150px;
   }
 }
+
+/* ========== CV PRINT / PDF ==========
+   CV_new/CV.pdf is printed from cv.html with these rules, so the PDF and the
+   page never drift apart. Regenerate it after any CV edit (see README). */
+.cv-print-header { display: none; }
+
+@media print {
+  @page { size: letter; margin: 14mm 15mm; }
+  html, body { background: #fff !important; color: #111 !important; }
+  body::before, body::after { display: none !important; }
+  .nav, .mobile-menu, .page-hero, .cv-toc, .footer, .theme-switcher { display: none !important; }
+  .fade-in-up { opacity: 1 !important; transform: none !important; }
+  .cv-print-header { display: block; margin: 0 0 6mm; border-bottom: 1px solid #ccc; padding-bottom: 3mm; }
+  .cv-print-header h1 { font-size: 22pt; margin: 0 0 1mm; color: #111; }
+  .cv-print-title { font-size: 11pt; margin: 0 0 1mm; color: #333; }
+  .cv-print-contact { font-size: 8.5pt; margin: 0; color: #555; }
+  .cv-layout { display: block; padding: 0; max-width: none; }
+  .section { padding: 3mm 0 !important; }
+  .section-header { margin-bottom: 2mm !important; }
+  .section-header h2 { font-size: 14pt !important; }
+  /* Keep single items whole; let long groups (e.g. a publication list) flow across pages */
+  .cv-pub, .cv-award, .cv-entry li { break-inside: avoid; }
+  .cv-entry h3, .cv-entry .cv-meta { break-after: avoid; }
+  .section-header h2 { break-after: avoid; }
+  a { color: inherit !important; text-decoration: none !important; }
+
+  /* Compact, document-style layout: everything on the page is rem-based */
+  html { font-size: 11px !important; }
+  .section-divider { display: none !important; }
+  .section-header h2 { font-size: 13pt !important; border-bottom: 1px solid #ddd; padding-bottom: 1mm; }
+  .cv-section, .cv-interests { max-width: none !important; margin: 0 0 2mm !important; }
+  .cv-entry { background: none !important; border: none !important; border-radius: 0 !important; padding: 0 !important; margin: 0 0 3mm !important; }
+  .cv-entry .cv-meta { margin-bottom: 0.5mm !important; }
+  .cv-entry ul { margin-top: 1mm !important; }
+  .cv-entry ul li { line-height: 1.4 !important; margin-bottom: 0.6mm !important; }
+  .cv-interests { line-height: 1.5 !important; }
+  .cv-pub { padding: 1.2mm 0 !important; border-bottom: none !important; }
+  .skill-tag { border: none !important; background: none !important; padding: 0 !important; }
+  .skill-tag:not(:last-child)::after { content: ","; }
+  .skill-tags { gap: 0.35rem !important; }
+  .cv-award { margin-bottom: 1mm !important; }
+}
