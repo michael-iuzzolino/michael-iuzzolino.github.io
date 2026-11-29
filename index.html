@@ -211,15 +211,15 @@
       if (!el) return;
       const isPrism = document.body.classList.contains('theme-prism');
       const tileUrl = isPrism
-        ? 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
-        : 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png';
+        ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+        : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}';
       const map = L.map(el, {
         center: [25, 20], zoom: 1, minZoom: 1,
         zoomControl: false, attributionControl: false,
         dragging: false, scrollWheelZoom: false,
         doubleClickZoom: false, touchZoom: false
       });
-      L.tileLayer(tileUrl, { subdomains: 'abcd', maxZoom: 19 }).addTo(map);
+      L.tileLayer(tileUrl, { maxNativeZoom: 16, maxZoom: 19 }).addTo(map);
       const visited = new Set([344,392,524,410,158,36,554,56,208,246,250,276,380,528,578,620,724,752,826,336,124,484,840,32,84,188,152,222,320,340,558,591,604,40,348,756,702,784,360,458,300]);
       fetch('https://cdn.jsdelivr.net/npm/world-atlas@2/countries-50m.json')
         .then(r => r.json())
