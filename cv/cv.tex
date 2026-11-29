@@ -23,9 +23,9 @@
 \renewenvironment{cvskills}{%
   \vspace{\acvSectionContentTopSkip}\vspace{-2mm}
   \begin{center}\setlength\tabcolsep{0pt}\setlength{\extrarowheight}{0pt}
-  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} R{3.9cm} L{\textwidth - 4.3cm}}
+  \begin{tabular*}{\textwidth}{@{} >{\raggedleft\arraybackslash}p{3.7cm} @{\hspace{4mm}} >{\raggedright\arraybackslash}p{\textwidth - 3.7cm - 4mm} @{}}
 }{\end{tabular*}\end{center}}
-\renewcommand*{\cvskill}[2]{\skilltypestyle{#1} & \skillsetstyle{#2} \\[1mm]}
+\renewcommand*{\cvskill}[2]{\skilltypestyle{#1} & \skillsetstyle{#2} \\[2.2mm]}
 
 % Awards: a wider date column so ranges like 2016--2017 fit.
 \renewenvironment{cvhonors}{%
@@ -114,9 +114,12 @@ Real-time multimodal AI for smart glasses and wearables, multimodal large langua
 
 \cvsection{Skills}
 \begin{cvskills}
-\cvskill{Programming}{Python, C++, MATLAB, SQL}
-\cvskill{Machine Learning}{Multimodal LLMs, Pre-training \& Post-training, SFT, RLHF, GRPO, DAPO, CoT Distillation, Representation Learning, Recommendation Systems, Sequence Modeling, Contrastive Learning, Computer Vision, Real-time Inference}
-\cvskill{Tools \& Infrastructure}{PyTorch, JAX, TensorFlow, NumPy, Pandas, Weights \& Biases, Git, Slurm, GCP, Claude Code}
+\cvskill{AI Leadership}{Founding an AI function, Technical strategy \& roadmaps, Architecture decision records, Multi-phase program leadership, Model \& vendor selection by evidence, Research-to-production, Privacy \& data governance}
+\cvskill{AI-Native Engineering}{Agentic software development (Claude Code, Codex), Multi-agent orchestration, Agent skills, hooks \& guardrails, Verification gates for agent-written code, LLM agents in CI, Context engineering}
+\cvskill{AI Systems}{LLM agents \& tool calling, Long-context \& retrieval-augmented Q\&A, Structured generation \& citation grounding, Speech recognition \& voice interfaces, Vision-language models, Multimodal LLMs, Post-training (SFT, RLHF, GRPO, DAPO)}
+\cvskill{Evaluation}{Eval \& benchmark design, Preregistered experiments, Human-label validation, Production replay \& regression gates, On-device A/B testing, Bootstrap \& statistical analysis}
+\cvskill{Production \& Scale}{LLMOps \& observability, Cost \& latency engineering, Load testing \& capacity planning, Real-time multimodal (WebRTC), Multi-tenant PostgreSQL (row-level security), On-device redaction \& verifiable erasure}
+\cvskill{Languages \& Tools}{Python, TypeScript, SQL, C++, PyTorch, JAX, FastAPI, React, PostgreSQL, Redis, MLflow, Ansible}
 \end{cvskills}
 
 \cvsection{Publications}
