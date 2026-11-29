@@ -216,9 +216,9 @@ PREAMBLE_EXTRA = r"""
 \renewenvironment{cvskills}{%
   \vspace{\acvSectionContentTopSkip}\vspace{-2mm}
   \begin{center}\setlength\tabcolsep{0pt}\setlength{\extrarowheight}{0pt}
-  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}} R{3.9cm} L{\textwidth - 4.3cm}}
+  \begin{tabular*}{\textwidth}{@{} >{\raggedleft\arraybackslash}p{3.7cm} @{\hspace{4mm}} >{\raggedright\arraybackslash}p{\textwidth - 3.7cm - 4mm} @{}}
 }{\end{tabular*}\end{center}}
-\renewcommand*{\cvskill}[2]{\skilltypestyle{#1} & \skillsetstyle{#2} \\[1mm]}
+\renewcommand*{\cvskill}[2]{\skilltypestyle{#1} & \skillsetstyle{#2} \\[2.2mm]}
 
 % Awards: a wider date column so ranges like 2016--2017 fit.
 \renewenvironment{cvhonors}{%
