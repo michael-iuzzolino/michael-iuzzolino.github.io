@@ -412,3 +412,29 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 });
+
+// Easter egg: five quick taps/clicks on the footer copyright line, or typing "notes"
+// anywhere outside a form field, opens the private notes (sign-in protected).
+(function () {
+  var NOTES = 'https://mli-notes.pages.dev/';
+  var line = document.querySelector('.footer-bottom');
+  if (line) {
+    line.style.userSelect = 'none';
+    line.style.webkitUserSelect = 'none';
+    line.style.webkitTapHighlightColor = 'transparent';
+    var count = 0, last = 0;
+    line.addEventListener('click', function () {
+      var now = Date.now();
+      count = now - last < 700 ? count + 1 : 1;
+      last = now;
+      if (count >= 5) { count = 0; location.href = NOTES; }
+    });
+  }
+  var typed = '';
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
+    if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable]')) return;
+    typed = (typed + e.key.toLowerCase()).slice(-5);
+    if (typed === 'notes') location.href = NOTES;
+  });
+})();
