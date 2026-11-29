@@ -63,11 +63,16 @@ Pure static HTML/CSS/JS. No frameworks, no build step, no dependencies.
 - **Music hover gallery** — mini guitar strip + YouTube thumbnails
 - **Guitar carousel** — coverflow (5 visible), click expands with left/right navigation + arrow keys
 - **Interactive CV** — sticky TOC with scroll-spy, clickable publication links
+- **CV PDF** — `CV_new/CV.pdf` (the Download PDF button) is printed from `cv.html` using the `@media print` rules at the end of `css/style.css`, so it always matches the page. After any CV edit, serve the site locally and regenerate it:
+  ```bash
+  python3 -m http.server 8791 &
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --no-pdf-header-footer --virtual-time-budget=8000 --print-to-pdf=CV_new/CV.pdf http://localhost:8791/cv.html
+  ```
 - **Responsive** — mobile hamburger menu, touch swipe on carousel
 
 ## Related Projects
 
-- **LaTeX CV/Resume:** `../CV_new/` — awesome-cv template, compiled with `../tectonic`
+- **LaTeX CV/Resume (older, local only):** `../CV_new/` — awesome-cv template, compiled with `../tectonic`. Not published; the site's PDF is printed from `cv.html` (see above).
 - **Skills:** `/website`, `/linkedin`, `/cv` slash commands for Claude Code
 
 ## Content Sources
