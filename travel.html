@@ -84,10 +84,9 @@
         <div class="stat-label">Miles Trekked</div>
       </div>
     </div>
-    <div id="travel-map"></div>
-    <div id="map-panel" class="map-panel">
-      <button class="map-panel-close">&times;</button>
-      <div class="map-panel-content"></div>
+    <div class="map-split">
+      <div id="travel-map"></div>
+      <aside id="map-side" class="map-side" aria-label="Places on the map"></aside>
     </div>
   </div>
 
@@ -2637,7 +2636,6 @@
     </div>
   </footer>
 
-  <div id="map-panel-backdrop" class="map-panel-backdrop"></div>
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/topojson-client@3/dist/topojson-client.min.js"></script>
   <script src="js/main.js"></script>
